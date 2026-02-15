@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENJINZ - Digital Core</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+:root {
+    --bg:#050505; --card:#0f0f12; --accent:#3b82f6; --border:#222; --text:#fff; --dim:#71717a; --danger:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;}
+body{background-color:var(--bg);color:var(--text);overflow-x:hidden;}
+#custom-toast{position:fixed;bottom:-100px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid var(--border);padding:15px 25px;border-radius:20px;z-index:10000;display:flex;align-items:center;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,0.8);transition:.5s cubic-bezier(0.175,0.885,0.32,1.275);}
+#custom-toast.show{bottom:30px;}
+#login-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9999;justify-content:center;align-items:center;padding:20px;}
+.modal-card{background:var(--card);border:1px solid var(--border);width:100%;max-width:350px;padding:30px;border-radius:28px;text-align:center;}
+.admin-trigger{position:fixed;top:20px;right:20px;z-index:100;background:var(--card);border:1px solid var(--border);color:var(--dim);width:45px;height:45px;border-radius:12px;display:flex;justify-content:center;align-items:center;cursor:pointer;}
+.container{width:100%;max-width:450px;margin:0 auto;padding:80px 20px 40px;}
+.header{text-align:center;margin-bottom:40px;}
+.avatar{width:125px;height:125px;border-radius:50%;border:3px solid var(--accent);margin-bottom:15px;object-fit:cover;box-shadow:0 0 25px rgba(59,130,246,.2);}
+.social-links{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:30px;}
+.soc-btn{background:var(--card);border:1px solid var(--border);padding:12px;border-radius:12px;text-decoration:none;color:white;font-size:.7rem;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:600;}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--border);padding:16px;border-radius:14px;color:white;outline:none;margin-bottom:15px;font-size:.9rem;}
+.btn-pay{background:var(--accent);color:white;width:100%;padding:18px;border-radius:16px;border:none;font-weight:800;cursor:pointer;font-size:1rem;}
+#qris-box{display:none;text-align:center;margin-top:40px;animation:fadeInUp .5s ease;}
+.qris-container{background:white;padding:10px;border-radius:15px;display:inline-block;margin-bottom:15px;}
+.qris-img{width:180px;height:auto;display:block;border-radius:5px;}
+.qris-note{font-size:.85rem;color:var(--dim);line-height:1.6;}
+#admin-panel{display:none;position:fixed;inset:0;background:#000;z-index:1000;padding:20px;flex-direction:column;}
+.folder-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.folder{background:#0a0a0a;border:1px solid #222;padding:18px;border-radius:15px;cursor:pointer;display:flex;align-items:center;gap:10px;}
+.folder i{color:#facc15;}
+.log-display{flex-grow:1;overflow-y:auto;display:none;flex-direction:column;gap:10px;margin-top:20px;}
+.log-card{background:#0f0f0f;border:1px solid #222;padding:15px;border-radius:12px;border-left:4px solid var(--accent);font-family:'JetBrains Mono';}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<div id="custom-toast"><i id="toast-icon" class="fas fa-info-circle"></i><span id="toast-msg"></span></div>
+
+<div id="login-modal">
+  <div class="modal-card">
+    <i class="fas fa-shield-alt" style="font-size:2.5rem;color:var(--accent);margin-bottom:15px;"></i>
+    <h3 style="margin-bottom:20px;">Admin Verification</h3>
+    <input type="password" id="pass-input" placeholder="Password" style="text-align:center;">
+    <div style="display:flex;gap:10px;">
+      <button onclick="closeLogin()" style="flex:1;padding:14px;border-radius:12px;border:none;background:#1a1a1a;color:white;cursor:pointer;">Batal</button>
+      <button onclick="verifyPass()" style="flex:1;padding:14px;border-radius:12px;border:none;background:var(--accent);color:white;cursor:pointer;font-weight:bold;">Login</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-trigger" onclick="openLogin()"><i class="fas fa-lock"></i></div>
+
+<div class="container">
+  <div class="header">
+    <img src="https://images.unsplash.com/photo-1614850523296-d8c1af93d400?q=80&w=2070&auto=format&fit=crop" class="avatar" alt="ENJINZ">
+    <h1>ENJINZ</h1>
+    <p style="color:var(--dim);font-size:.85rem;">Digital Core System</p>
+  </div>
+
+  <div class="social-links">
+    <a href="https://www.instagram.com/z1ksajaaa?igsh=cXJxeWgxb3Btd2V4" class="soc-btn" target="_blank"><i class="fab fa-instagram" style="color:#e1306c"></i> Instagram</a>
+    <a href="https://tiktok.com/@_enjinz_" class="soc-btn" target="_blank"><i class="fab fa-tiktok" style="color:#00f2ea"></i> TikTok</a>
+    <a href="https://whatsapp.com/channel/0029Vb7U9Lt3GJP5JOlm2j0P" class="soc-btn" target="_blank"><i class="fab fa-whatsapp" style="color:#25d366"></i> Channel</a>
+  </div>
+
+  <input type="text" id="name" placeholder="Nama / ID Pengirim">
+  <textarea id="msg" rows="3" placeholder="Pesan atau sapaan..."></textarea>
+
+  <button class="btn-pay" onclick="execute()">
+    <i class="fas fa-terminal"></i> LANJUT BAYAR QRIS
+  </button>
+
+  <div id="qris-box">
+    <div class="qris-container">
+      <img src="https://i.imgur.com/fCgQIn5.jpeg" class="qris-img">
+    </div>
+    <div class="qris-note">
+      Dukungan Anda sangat berharga.<br>
+      Data terkirim ke sistem ENJINZ secara otomatis.
+    </div>
+    <p style="margin-top:20px;font-size:.75rem;color:var(--accent);cursor:pointer;" onclick="location.reload()">[ REFRESH ]</p>
+  </div>
+</div>
+
+<div id="admin-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <h3>DASHBOARD LOGS</h3>
+    <button onclick="logoutAdmin()" style="background:var(--danger);border:none;color:white;padding:8px 15px;border-radius:10px;cursor:pointer;">LOGOUT</button>
+  </div>
+  <div id="folder-area" class="folder-list"></div>
+  <div id="log-display" class="log-display">
+    <button onclick="backToFolders()" style="color:var(--accent);background:none;border:none;margin-bottom:15px;cursor:pointer;">← KEMBALI</button>
+    <div id="log-list"></div>
+  </div>
+</div>
+
+<!-- FIREBASE + SCRIPT -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, addDoc, query, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDsdskRk3ZljWVkStbjR6t7N_pN_UAhb8c",
+    authDomain: "enjinzpay.firebaseapp.com",
+    projectId: "enjinzpay",
+    storageBucket: "enjinzpay.firebasestorage.app",
+    messagingSenderId: "1002884391188",
+    appId: "1:1002884391188:web:62f21c20ac14d865fca201",
+    measurementId: "G-5EZS1G3LP5"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const PASS = "02132012";
+
+  function toast(msg, type="info") {
+    const t = document.getElementById('custom-toast');
+    document.getElementById('toast-msg').innerText = msg;
+    document.getElementById('toast-icon').style.color = type==="error" ? "#ef4444" : "#22c55e";
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),3000);
+  }
+
+  function openLogin(){ document.getElementById('login-modal').style.display='flex'; }
+  function closeLogin(){ document.getElementById('login-modal').style.display='none'; }
+  function verifyPass(){
+    if(document.getElementById('pass-input').value===PASS){
+      closeLogin(); renderFolders();
+      document.getElementById('admin-panel').style.display='flex';
+      toast("Akses Diterima");
+    }else{toast("Sandi Salah!","error");}
+  }
+
+  async function kirimPesan(nama,pesan){
+    const waktu = new Date().toLocaleString("id-ID");
+    await addDoc(collection(db,"messages"),{
+      sender:nama||"Anonim",
+      message:pesan,
+      time:waktu
+    });
+  }
+
+  function execute(){
+    const nI=document.getElementById('name'), mI=document.getElementById('msg');
+    if(!mI.value.trim()) return toast("Isi pesan dulu!","error");
+
+    kirimPesan(nI.value,mI.value).then(()=>{
+      toast("Pesan masuk ke sistem ENJINZ 🔥");
+      nI.value=""; mI.value="";
+      nI.blur(); mI.blur();
+      document.getElementById('qris-box').style.display='block';
+      window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+    });
+  }
+
+  async function renderFolders(){
+    const area=document.getElementById('folder-area');
+    area.innerHTML="";
+    const q=query(collection(db,"messages"),orderBy("time","desc"));
+    const snap=await getDocs(q);
+    const data=[];
+    snap.forEach(d=>data.push(d.data()));
+    if(data.length===0) area.innerHTML="<p style='grid-column:1/3;text-align:center;color:gray;'>Belum ada data</p>";
+    const grouped={};
+    data.forEach(d=>{
+      const t=d.time.split(",")[0];
+      if(!grouped[t]) grouped[t]=[];
+      grouped[t].push(d);
+    });
+    Object.keys(grouped).forEach(f=>{
+      const div=document.createElement('div');
+      div.className='folder'; div.onclick=()=>openFolder(f,grouped[f]);
+      div.innerHTML=`<i class="fas fa-folder-open"></i> <span>${f}</span>`;
+      area.appendChild(div);
+    });
+  }
+
+  function openFolder(tgl,data){
+    document.getElementById('folder-area').style.display='none';
+    const display=document.getElementById('log-display'); display.style.display='flex';
+    const list=document.getElementById('log-list');
+    list.innerHTML=data.map(i=>`<div class="log-card"><small style="color:var(--accent)">${i.time}</small><br><b>${i.sender}</b><p>${i.message}</p></div>`).join('');
+  }
+
+  function backToFolders(){ document.getElementById('folder-area').style.display='grid'; document.getElementById('log-display').style.display='none'; }
+  function logoutAdmin(){ document.getElementById('admin-panel').style.display='none'; }
+</script>
+</body>
+</html>
